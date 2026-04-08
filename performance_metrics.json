@@ -1,0 +1,41 @@
+{
+  "machine_profile": "Local benchmark machine (CPU-only run)",
+  "voices": {
+    "english_model": "en_US-lessac-low.onnx",
+    "hindi_model": "hi_IN-rohan-medium.onnx"
+  },
+  "model_size_mb": {
+    "english": 60.27,
+    "hindi": 60.03,
+    "combined": 120.3
+  },
+  "preload_seconds": 3.886,
+  "ram_usage_mb": {
+    "rss_after_preload": 234.9,
+    "peak_rss_during_10_sentences": 346.48
+  },
+  "cpu_usage_percent": {
+    "average_process_cpu_percent": 382.0,
+    "peak_process_cpu_percent": 507.1,
+    "logical_cpu_count": 8,
+    "average_normalized_percent": 47.75,
+    "peak_normalized_percent": 63.39
+  },
+  "latency_ms": {
+    "average_first_audio_time_10_sentences": 234.99,
+    "min": 156.88,
+    "max": 386.96,
+    "all_values": [
+      184.83,
+      184.83,
+      205.76,
+      156.88,
+      167.68,
+      278.25,
+      262.8,
+      219.17,
+      302.7,
+      386.96
+    ]
+  }
+}

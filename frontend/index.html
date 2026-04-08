@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline ONNX English + Hindi TTS</title>
+  <style>
+    :root {
+      --bg: #f2ede4;
+      --panel: #fffaf2;
+      --ink: #1f2933;
+      --muted: #52606d;
+      --accent: #a63d40;
+      --accent-dark: #7f1d1d;
+      --border: #dccfb9;
+      --shadow: 0 18px 50px rgba(40, 33, 20, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Nirmala UI", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(166, 61, 64, 0.18), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(196, 157, 70, 0.2), transparent 24%),
+        linear-gradient(135deg, #f7f1e6, #efe4d2);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(920px, 100%);
+      background: var(--panel);
+      border: 1px solid rgba(220, 207, 185, 0.9);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 28px 28px 12px;
+      background: linear-gradient(135deg, rgba(166, 61, 64, 0.08), rgba(255, 250, 242, 0.8));
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .content {
+      display: grid;
+      gap: 20px;
+      padding: 24px 28px 28px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    textarea,
+    select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid #cbbca2;
+      padding: 14px 16px;
+      font: inherit;
+      color: var(--ink);
+      background: #fffdfa;
+    }
+
+    textarea {
+      min-height: 180px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 14px;
+      align-items: end;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font: inherit;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+      box-shadow: 0 10px 24px rgba(166, 61, 64, 0.28);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.72;
+      transform: none;
+    }
+
+    .status {
+      min-height: 24px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .result-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .result-box {
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 14px;
+    }
+
+    .result-box h2 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+
+    .result-box p {
+      margin: 0;
+      word-break: break-word;
+      line-height: 1.55;
+    }
+
+    .metric-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <p class="eyebrow">Project Overview</p>
+      <h1>Offline ONNX English + Hindi TTS</h1>
+      <p>Fast local text-to-speech using ONNX voices, fully offline, no external APIs, and optimized for quick response on CPU.</p>
+    </section>
+
+    <section class="content">
+      <div class="card">
+        <label for="text-input">Text</label>
+        <textarea id="text-input" spellcheck="false" placeholder="Type English or Hindi text..."></textarea>
+
+        <div class="controls" style="margin-top: 14px;">
+          <div>
+            <label for="lang-select">Language</label>
+            <select id="lang-select">
+              <option value="auto">Auto detect</option>
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+            </select>
+          </div>
+          <button id="synthesize-btn" type="button">Generate Audio</button>
+        </div>
+
+        <p class="status" id="status">Ready.</p>
+      </div>
+
+      <div class="result-grid">
+        <section class="result-box">
+          <h2>Original Text</h2>
+          <p id="original-text"></p>
+        </section>
+
+        <section class="result-box">
+          <h2>Detected Language</h2>
+          <p id="detected-language">auto</p>
+        </section>
+      </div>
+
+      <div class="card">
+        <label>Live Performance Dashboard</label>
+        <div class="result-grid">
+          <section class="result-box">
+            <h2>RAM Usage</h2>
+            <p id="metric-ram" class="metric-value">--</p>
+          </section>
+          <section class="result-box">
+            <h2>CPU Usage (Process)</h2>
+            <p id="metric-cpu-process" class="metric-value">--</p>
+          </section>
+          <section class="result-box">
+            <h2>CPU Usage (System)</h2>
+            <p id="metric-cpu-system" class="metric-value">--</p>
+          </section>
+          <section class="result-box">
+            <h2>Last Latency</h2>
+            <p id="metric-latency-last" class="metric-value">--</p>
+          </section>
+          <section class="result-box">
+            <h2>Avg Latency</h2>
+            <p id="metric-latency-avg" class="metric-value">--</p>
+          </section>
+          <section class="result-box">
+            <h2>Synthesis Count</h2>
+            <p id="metric-count" class="metric-value">0</p>
+          </section>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Audio Preview</label>
+        <audio id="audio-player" controls preload="none"></audio>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const textInput = document.getElementById("text-input");
+    const langSelect = document.getElementById("lang-select");
+    const button = document.getElementById("synthesize-btn");
+    const status = document.getElementById("status");
+    const originalText = document.getElementById("original-text");
+    const detectedLanguage = document.getElementById("detected-language");
+    const audioPlayer = document.getElementById("audio-player");
+    const metricRam = document.getElementById("metric-ram");
+    const metricCpuProcess = document.getElementById("metric-cpu-process");
+    const metricCpuSystem = document.getElementById("metric-cpu-system");
+    const metricLatencyLast = document.getElementById("metric-latency-last");
+    const metricLatencyAvg = document.getElementById("metric-latency-avg");
+    const metricCount = document.getElementById("metric-count");
+    const languageLabels = {
+      en: "English",
+      hi: "Hindi",
+      auto: "Auto detect"
+    };
+    originalText.textContent = "Waiting for synthesis.";
+
+    function formatNumber(value, unit = "") {
+      if (value === null || value === undefined) {
+        return "--";
+      }
+      return `${Number(value).toFixed(2)}${unit}`;
+    }
+
+    function updateMetrics(payload) {
+      metricRam.textContent = formatNumber(payload.process_ram_mb, " MB");
+      const liveProcessCpu = payload.process_cpu_normalized_percent;
+      const lastActiveProcessCpu = payload.last_active_process_cpu_normalized_percent;
+      if (liveProcessCpu !== null && liveProcessCpu !== undefined && liveProcessCpu > 0) {
+        metricCpuProcess.textContent = `${formatNumber(liveProcessCpu, "%")} (live)`;
+      } else if (
+        lastActiveProcessCpu !== null &&
+        lastActiveProcessCpu !== undefined &&
+        lastActiveProcessCpu > 0
+      ) {
+        metricCpuProcess.textContent = `${formatNumber(lastActiveProcessCpu, "%")} (last active)`;
+      } else {
+        metricCpuProcess.textContent = "--";
+      }
+      metricCpuSystem.textContent = formatNumber(payload.system_cpu_percent, "%");
+      metricLatencyLast.textContent = formatNumber(payload.last_latency_ms, " ms");
+      metricLatencyAvg.textContent = formatNumber(payload.average_latency_ms, " ms");
+      metricCount.textContent = String(payload.synthesis_count ?? 0);
+    }
+
+    async function refreshMetrics() {
+      try {
+        const response = await fetch("/metrics", { cache: "no-store" });
+        if (!response.ok) {
+          return;
+        }
+        const payload = await response.json();
+        updateMetrics(payload);
+      } catch (error) {
+        // Keep previous dashboard values on transient polling errors.
+      }
+    }
+
+    async function synthesize() {
+      const text = textInput.value.trim();
+      if (!text) {
+        status.textContent = "Enter some text first.";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Generating audio locally...";
+
+      try {
+        const response = await fetch("/synthesize", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            text,
+            lang: langSelect.value
+          })
+        });
+
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.error || "Synthesis failed.");
+        }
+
+        originalText.textContent = payload.input_text;
+        detectedLanguage.textContent =
+          languageLabels[payload.detected_language] || payload.detected_language;
+        audioPlayer.src = payload.audio_url + "?t=" + Date.now();
+        metricLatencyLast.textContent = formatNumber(payload.latency_ms, " ms");
+        audioPlayer.load();
+        try {
+          await audioPlayer.play();
+        } catch (error) {
+          status.textContent = "Audio generated. Press play if your browser blocks autoplay.";
+          return;
+        }
+        status.textContent = "Audio generated successfully.";
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    button.addEventListener("click", synthesize);
+    refreshMetrics();
+    setInterval(refreshMetrics, 1000);
+  </script>
+</body>
+</html>

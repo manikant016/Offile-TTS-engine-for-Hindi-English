@@ -1,0 +1,5 @@
+huggingface_hub
+numpy
+piper-tts
+soundfile
+psutil
