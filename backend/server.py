@@ -30,6 +30,7 @@ class RuntimeMetrics:
         self.synthesis_count = 0
         self.last_active_process_cpu_percent = None
         self.last_active_process_cpu_normalized_percent = None
+        self.last_active_system_cpu_percent = None
         self.psutil_available = psutil is not None
         self.logical_cpu_count = 1
         self.process = None
@@ -61,7 +62,7 @@ class RuntimeMetrics:
             "process_cpu_normalized_percent": None,
             "last_active_process_cpu_percent": self.last_active_process_cpu_percent,
             "last_active_process_cpu_normalized_percent": self.last_active_process_cpu_normalized_percent,
-            "system_cpu_percent": None,
+            "system_cpu_percent": self.last_active_system_cpu_percent,
             "logical_cpu_count": self.logical_cpu_count,
         }
 
@@ -69,16 +70,19 @@ class RuntimeMetrics:
             return data
 
         process_cpu = self.process.cpu_percent(interval=None)
-        # Use a short real sampling window so system CPU does not stay at 0.0 on idle snapshots.
-        system_cpu = psutil.cpu_percent(interval=0.1)
+        system_cpu = psutil.cpu_percent(interval=None)
         process_cpu_normalized = process_cpu / self.logical_cpu_count
         if process_cpu > 0:
             self.last_active_process_cpu_percent = round(process_cpu, 2)
             self.last_active_process_cpu_normalized_percent = round(process_cpu_normalized, 2)
+        if system_cpu > 0:
+            self.last_active_system_cpu_percent = round(system_cpu, 2)
         data["process_ram_mb"] = round(self.process.memory_info().rss / (1024 * 1024), 2)
         data["process_cpu_percent"] = round(process_cpu, 2)
         data["process_cpu_normalized_percent"] = round(process_cpu_normalized, 2)
-        data["system_cpu_percent"] = round(system_cpu, 2)
+        data["system_cpu_percent"] = (
+            round(system_cpu, 2) if system_cpu > 0 else self.last_active_system_cpu_percent
+        )
         return data
 
 
