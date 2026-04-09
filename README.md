@@ -117,6 +117,22 @@ This computes:
 - Combined ONNX model size is well below 500 MB.
 - Browser-based execution is included as a local demo interface (bonus criterion).
 
+## Deploy Online (Render)
+
+1. Push this repository to GitHub.
+2. Go to `https://render.com` and create a new **Web Service** from your GitHub repo.
+3. Render will detect `render.yaml` automatically. If asked manually:
+   - Build command: `pip install -r requirements.txt`
+   - Start command: `python backend/server.py`
+4. Deploy and open the generated public URL.
+5. Use that URL as your online demo link.
+
+Notes:
+
+- The app is configured for cloud runtime via `HOST`/`PORT` environment variables.
+- First request can be slower due to ONNX model preload.
+- If free tier memory is insufficient, switch to a higher memory plan.
+
 ## Performance Summary (Quick View)
 
 - Model size:
